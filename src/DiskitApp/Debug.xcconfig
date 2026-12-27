@@ -1,0 +1,8 @@
+// Debug signing for local test runs. Without the untracked
+// DebugSigning.local.xcconfig beside this file, Debug builds keep Xcode's
+// ad-hoc "Sign to Run Locally" signature, which macOS privacy controls treat
+// as a new app after every rebuild. A Mac with an Apple Development
+// certificate names it there so privacy grants survive rebuilds; see
+// docs/build.md, "Stable Debug signing".
+CODE_SIGN_STYLE = Automatic
+#include? "DebugSigning.local.xcconfig"

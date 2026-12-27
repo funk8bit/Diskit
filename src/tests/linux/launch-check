@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Start a built Linux client, see its window open and close it.
+
+    src/tests/linux/launch-check <build-id directory>/gtk-product/diskit
+    src/tests/linux/launch-check <build-id directory>/kde-product/diskit-kde
+
+The client runs as a user starts it, with no option, in a private session: its own D-Bus daemon, virtual KWin and
+home folders in a temporary directory. It never uses the live desktop. Exits 0 only when KWin lists the client's
+window within the time limit.
+"""
+import os
+from pathlib import Path
+import re
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+
+LIMIT = 30  # Seconds for each of the session's sockets and for the window.
+BUS = '''<busconfig><type>session</type><listen>unix:path={bus}</listen><auth>EXTERNAL</auth>
+<policy context="default"><allow own="*"/><allow send_destination="*"/><allow receive_sender="*"/></policy></busconfig>'''
+
+
+def wait(ready, process, what):
+    deadline = time.monotonic() + LIMIT
+    while True:
+        if process.poll() is not None:
+            sys.exit(f'launch-check: {process.args[0]} ended with status {process.returncode} before its {what}')
+        found = ready()
+        if found:
+            return found
+        if time.monotonic() >= deadline:
+            sys.exit(f'launch-check: no {what} within {LIMIT} s')
+        time.sleep(0.1)
+
+
+def kwin(env, path, method, argument):
+    """A KWin D-Bus method's reply as gdbus prints it, or '' while KWin does not answer."""
+    return subprocess.run(['gdbus', 'call', '--session', '--dest', 'org.kde.KWin', '--object-path', path,
+                           '--method', method, argument], env=env, capture_output=True, text=True, timeout=LIMIT).stdout
+
+
+def window(env, pid):
+    """The title and size of the window that process `pid` shows, or '' while it shows none."""
+    for identifier in re.findall(r'\{[0-9a-f-]{36}\}', kwin(env, '/WindowsRunner', 'org.kde.krunner1.Match', 'diskit')):
+        reply = kwin(env, '/KWin', 'org.kde.KWin.getWindowInfo', identifier)
+        found = dict(re.findall(r"'(caption|height|minimized|pid|width)': <'?(.*?)'?>", reply))
+        if found.get('pid') == str(pid) and found['minimized'] == 'false' and float(found['width']) > 0:
+            return f"'{found['caption']}', {float(found['width']):.0f}x{float(found['height']):.0f}"
+    return ''
+
+
+def check(client, folder, processes, log):
+    # Only these reach the session from the caller's, so nothing in it can find the live desktop.
+    env = {name: os.environ[name] for name in ('PATH', 'LANG', 'USER', 'LOGNAME') if name in os.environ}
+    for name, path in (('HOME', 'home'), ('XDG_CONFIG_HOME', 'home/.config'), ('XDG_CACHE_HOME', 'home/.cache'),
+                       ('XDG_DATA_HOME', 'home/.local/share'), ('XDG_STATE_HOME', 'home/.local/state'),
+                       ('XDG_RUNTIME_DIR', 'runtime')):
+        (folder / path).mkdir(mode=0o700, parents=True)
+        env[name] = str(folder / path)
+    bus, display = folder / 'runtime/bus', folder / 'runtime/wayland-diskit'
+    # The Qt client takes the Plasma style from the desktop's name.
+    env.update(DBUS_SESSION_BUS_ADDRESS=f'unix:path={bus}', WAYLAND_DISPLAY=display.name, XDG_SESSION_TYPE='wayland',
+               XDG_CURRENT_DESKTOP='KDE', KDE_SESSION_VERSION='6', QT_QPA_PLATFORM='wayland', GDK_BACKEND='wayland')
+
+    def start(*command):
+        processes.append(subprocess.Popen(command, env=env, start_new_session=True, stdout=log, stderr=log))
+        return processes[-1]
+
+    # The bus names no service folders, so it starts none of the host's services.
+    (folder / 'bus.conf').write_text(BUS.format(bus=bus))
+    wait(bus.is_socket, start('dbus-daemon', '--nofork', f'--config-file={folder / "bus.conf"}'), 'D-Bus socket')
+    wait(display.is_socket, start('kwin_wayland', '--virtual', '--width', '1920', '--height', '1080', '--socket',
+                                  display.name, '--no-lockscreen', '--no-global-shortcuts'), 'KWin display')
+    app = start(str(client))
+    return wait(lambda: window(env, app.pid), app, 'client window')
+
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1].startswith('-'):
+        sys.exit(__doc__)
+    client = Path(sys.argv[1]).resolve()
+    if not os.access(client, os.X_OK) or not client.is_file():
+        sys.exit(f'launch-check: {client} is not a built client')
+    processes = []
+    with tempfile.TemporaryDirectory(prefix='diskit-launch-', ignore_cleanup_errors=True) as name:
+        folder = Path(name)
+        with (folder / 'log').open('w') as log:
+            try:
+                seen = check(client, folder, processes, log)
+            except BaseException:
+                print((folder / 'log').read_text(errors='replace')[-4000:], file=sys.stderr)
+                raise
+            finally:
+                # The client first, then its session.
+                for process in reversed(processes):
+                    for number in (signal.SIGTERM, signal.SIGKILL):
+                        try:
+                            os.killpg(process.pid, number)
+                            process.wait(timeout=10)
+                        except (ProcessLookupError, subprocess.TimeoutExpired):
+                            pass
+    print(f'launch-check: {client.name} opened its window: {seen}')
+
+
+if __name__ == '__main__':
+    main()

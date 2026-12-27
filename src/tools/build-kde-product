@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+project_root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+configuration=${2:-Debug}
+build_root=${1:?Usage: src/tools/build-kde-product <allocated-build-directory> [Debug|Release]}
+case "$configuration" in
+    Debug) swift_configuration=debug ;;
+    Release) swift_configuration=release ;;
+    *) echo "Configuration must be Debug or Release" >&2; exit 2 ;;
+esac
+python3 "$project_root/src/tools/localization.py" --check-swift
+mkdir -p "$build_root"
+build_root=$(CDPATH= cd -- "$build_root" && pwd)
+mkdir -p "$build_root/cache" "$build_root/clang-cache"
+XDG_CACHE_HOME="$build_root/cache" CLANG_MODULE_CACHE_PATH="$build_root/clang-cache" \
+    "$project_root/src/tools/swift-linux-local" build \
+    --package-path "$project_root/src/Packages/DiskitKit" --scratch-path "$build_root/swift" \
+    -c "$swift_configuration" --product DiskitFrontendBridge --static-swift-stdlib \
+    -Xswiftc -warnings-as-errors
+bridge=$(find "$build_root/swift" -type f -path "*/$swift_configuration/libDiskitFrontendBridge.a" -print -quit)
+test -n "$bridge"
+cmake -S "$project_root/src/DiskitKDEApp" -B "$build_root/kde-product" -G Ninja \
+    -DCMAKE_BUILD_TYPE="$configuration" -DDISKIT_BRIDGE_LIBRARY="$bridge"
+cmake --build "$build_root/kde-product" --parallel
+printf '%s\n' "$build_root/kde-product/diskit-kde"

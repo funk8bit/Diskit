@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Create a local KDE review archive from an existing CMake build."""
+import argparse
+import errno
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tarfile
+import tempfile
+
+
+def run(command, env):
+    return subprocess.run(command, env=env, check=True, text=True,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60).stdout
+
+
+def cache_values(build):
+    values = {}
+    for line in (build / "CMakeCache.txt").read_text().splitlines():
+        match = re.match(r"([^:#][^:]*):[^=]+=(.*)", line)
+        if match:
+            values[match[1]] = match[2]
+    return values
+
+
+def publish_archive(prefix, output):
+    """Write the normalized archive of `prefix` to the new file `output`.
+
+    The archive is assembled beside `output` under a temporary name and linked
+    into place only when complete, so a failed run never leaves a truncated
+    archive that blocks the next one. An existing file is never overwritten.
+    A filesystem without hard links is refused.
+    """
+    partial = tempfile.NamedTemporaryFile(dir=output.parent, prefix="." + output.name + ".",
+                                          suffix=".partial", delete=False)
+    try:
+        with partial:
+            # Normalize archive metadata, including gzip's timestamp and filename.
+            # With the same built inputs, repeated packaging produces identical bytes.
+            with gzip.GzipFile(fileobj=partial, mode="wb", filename="", mtime=0) as compressed:
+                with tarfile.open(fileobj=compressed, mode="w") as archive:
+                    for path in [prefix] + sorted(prefix.rglob("*")):
+                        info = archive.gettarinfo(str(path), arcname=path.relative_to(prefix.parent).as_posix())
+                        info.uid = info.gid = info.mtime = 0
+                        info.uname = info.gname = ""
+                        if path.is_file():
+                            with path.open("rb") as stream:
+                                archive.addfile(info, stream)
+                        else:
+                            archive.addfile(info)
+            partial.flush()
+            os.fsync(partial.fileno())
+        mask = os.umask(0)
+        os.umask(mask)
+        os.chmod(partial.name, 0o666 & ~mask)
+        try:
+            os.link(partial.name, output)
+        except OSError as error:
+            if error.errno == errno.EEXIST:
+                raise
+            # No copy fallback: copying in place could leave a partial archive at
+            # `output` or race a concurrent run's file.
+            raise RuntimeError(
+                f"Cannot publish {output}: hard-linking the finished archive into place failed "
+                f"({error.strerror}). Packaging needs an output directory on a filesystem that "
+                "supports hard links; choose another --output directory.") from error
+    finally:
+        os.unlink(partial.name)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--build-dir", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True,
+                        help="New .tar.gz file; existing files are never overwritten")
+    args = parser.parse_args()
+    build = args.build_dir.resolve()
+    output = args.output.absolute()
+    if output.exists() or output.is_symlink():
+        parser.error("Output already exists")
+    if not output.name.endswith(".tar.gz"):
+        parser.error("Output must end in .tar.gz")
+    cache = cache_values(build)
+    if cache.get("CMAKE_PROJECT_NAME") != "DiskitKDEApp":
+        parser.error("Build directory is not the KDE product")
+    dirs = {key: cache["CMAKE_INSTALL_" + key.upper() + "DIR"]
+            for key in ("bin", "data")}
+    dirs["data"] = dirs["data"] or cache["CMAKE_INSTALL_DATAROOTDIR"]
+    dirs = {key: Path(value).as_posix() for key, value in dirs.items()}
+    if any(Path(value).is_absolute() or ".." in Path(value).parts for value in dirs.values()):
+        parser.error("Install directories must remain inside the archive")
+    env = dict(os.environ, LC_ALL="C", LANG="C")
+    for key in ("DESTDIR", "CMAKE_INSTALL_MODE", "LD_LIBRARY_PATH", "LD_PRELOAD",
+                "QML_IMPORT_PATH", "QML2_IMPORT_PATH", "QT_PLUGIN_PATH", "QT_QPA_PLATFORM_PLUGIN_PATH"):
+        env.pop(key, None)
+    with tempfile.TemporaryDirectory(prefix="diskit-kde-package-") as temporary:
+        prefix = Path(temporary) / "diskit-kde"
+        run(["cmake", "--install", str(build), "--prefix", str(prefix),
+             "--component", "diskit-kde"], env)
+        expected = {
+            f"{dirs['bin']}/diskit-kde",
+            f"{dirs['data']}/applications/diskit-kde.desktop",
+        }
+        expected.update(f"{dirs['data']}/icons/hicolor/{size}x{size}/apps/diskit-kde.png"
+                        for size in (16, 24, 32, 48, 64, 128, 256, 512))
+        expected.update(f"{dirs['data']}/icons/hicolor/{size}x{size}@2/apps/diskit-kde.png"
+                        for size in (16, 24, 32, 48, 64, 128, 256))
+        files = sorted(p for p in prefix.rglob("*") if p.is_file())
+        if {p.relative_to(prefix).as_posix() for p in files} != expected:
+            raise RuntimeError("Unexpected install contents")
+        entries = []
+        for file in files:
+            if file.is_symlink():
+                raise RuntimeError("Unexpected symlink in staged install")
+            entry = {"path": file.relative_to(prefix).as_posix(), "bytes": file.stat().st_size,
+                     "sha256": hashlib.sha256(file.read_bytes()).hexdigest(),
+                     "mode": oct(file.stat().st_mode & 0o777)}
+            if file.read_bytes()[:4] == b"\x7fELF":
+                dynamic = run(["readelf", "-d", str(file)], env)
+                header = run(["readelf", "-h", str(file)], env)
+                entry["elf"] = {
+                    "machine": re.search(r"Machine:\s*(.+)", header)[1].strip(),
+                    "class": re.search(r"Class:\s*(.+)", header)[1].strip(),
+                    "needed": re.findall(r"\(NEEDED\).*?\[(.*?)\]", dynamic),
+                    "runtime_paths": re.findall(r"\((?:RPATH|RUNPATH)\).*?\[(.*?)\]", dynamic),
+                }
+            entries.append(entry)
+        manifest = {
+            "schema": 1, "product": "diskit-kde", "display_name": "diskit (KDE)",
+            "configuration": cache.get("CMAKE_BUILD_TYPE", ""),
+            "version": cache.get("CMAKE_PROJECT_VERSION", ""),
+            "directories": dirs, "files": entries,
+            "runtime_requirements": [
+                "Compatible Qt 6, KDE Frameworks/Kirigami/KIO and their QML modules",
+                "GIO and the system C/C++ libraries",
+            ],
+            "scope": "Local review archive; external runtimes are not bundled. Clean-host compatibility and redistribution review remain pending.",
+        }
+        (prefix / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+        (prefix / "README.txt").write_text(
+            "diskit (KDE) — local review archive\n\n"
+            "Extract into a new directory and run " + dirs['bin'] + "/diskit-kde.\n"
+            "No installer or desktop registration runs automatically. GTK's diskit is separate.\n"
+            "manifest.json records file checksums, architecture, direct ELF dependencies\n"
+            "and loader search paths. QML/plugin dependencies are additional requirements.\n"
+            "The host must supply compatible Qt/KDE/GIO libraries.\n"
+            "This is not a self-contained bundle or a distribution package.\n"
+            "Clean-host compatibility and redistribution/license review remain pending.\n")
+        publish_archive(prefix, output)
+        print(output)
+
+
+if __name__ == "__main__":
+    main()

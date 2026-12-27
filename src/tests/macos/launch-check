@@ -1,0 +1,85 @@
+#!/usr/bin/env swift
+// Starts a built macOS client as a user does, with no option, sees its window
+// open and quits it. Run it from the project root:
+//
+//     src/tests/macos/launch-check <derived data>/Build/Products/Debug/diskit.app
+//
+// The app shows its window on the desktop for a moment. The check touches only
+// the process it started and needs no Accessibility, Screen Recording or
+// Automation permission. macOS keeps an app's settings per user, so the app reads
+// the user's own Diskit settings and may save its window's place there; the check
+// changes none itself. Exits 0 only when the window opened and the app ended.
+import AppKit
+
+let limit = 30.0 // Seconds for the window to open, and again for the app to end.
+let standing = 2.0 // Seconds the window stands: an app that fails while it fills its window fails here.
+var app: NSRunningApplication?
+
+func finish(_ failure: String? = nil) -> Never {
+    if let app, !app.isTerminated {
+        app.forceTerminate()
+        _ = wait(10) { app.isTerminated }
+    }
+    guard let failure else { exit(0) }
+    FileHandle.standardError.write(Data("launch-check: \(failure)\n".utf8))
+    exit(1)
+}
+
+/// Runs the main run loop, which keeps `NSRunningApplication` current, until `ready` or the time is up.
+func wait(_ seconds: Double, until ready: () -> Bool) -> Bool {
+    let deadline = Date(timeIntervalSinceNow: seconds)
+    while !ready() {
+        guard Date() < deadline else { return false }
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.1))
+    }
+    return true
+}
+
+/// The size of an ordinary window that process `pid` has on screen, or nil while it has none.
+func window(of pid: pid_t) -> String? {
+    let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+        as? [[String: Any]] ?? []
+    for entry in windows where entry[kCGWindowOwnerPID as String] as? pid_t == pid
+        && entry[kCGWindowLayer as String] as? Int == 0 {
+        if let bounds = entry[kCGWindowBounds as String] as? NSDictionary,
+           let frame = CGRect(dictionaryRepresentation: bounds), frame.width > 0, frame.height > 0 {
+            return "\(Int(frame.width))x\(Int(frame.height))"
+        }
+    }
+    return nil
+}
+
+guard CommandLine.arguments.count == 2, !CommandLine.arguments[1].hasPrefix("-") else {
+    finish("usage: src/tests/macos/launch-check <path to diskit.app>")
+}
+let bundle = URL(fileURLWithPath: CommandLine.arguments[1]).standardizedFileURL
+guard bundle.pathExtension == "app", Bundle(url: bundle)?.executableURL != nil else {
+    finish("\(bundle.path) is not a built app")
+}
+print("launch-check: the app uses your own Diskit settings and may save its window's place there")
+let configuration = NSWorkspace.OpenConfiguration()
+configuration.createsNewApplicationInstance = true
+configuration.allowsRunningApplicationSubstitution = false
+configuration.addsToRecentItems = false
+configuration.promptsUserIfNeeded = false
+var refusal: Error?
+NSWorkspace.shared.openApplication(at: bundle, configuration: configuration) { started, error in
+    DispatchQueue.main.async { app = started; refusal = error }
+}
+guard wait(limit, until: { app != nil || refusal != nil }), let app else {
+    finish("\(bundle.path) did not start: \(refusal?.localizedDescription ?? "no answer within \(Int(limit)) s")")
+}
+let pid = app.processIdentifier
+var size: String?
+_ = wait(limit) { size = window(of: pid); return size != nil || app.isTerminated }
+guard let size else {
+    finish(app.isTerminated ? "process \(pid) ended before its window opened" : "process \(pid) showed no window within \(Int(limit)) s")
+}
+if wait(standing, until: { app.isTerminated }) {
+    finish("process \(pid) opened its window, \(size), but ended by itself")
+}
+guard app.terminate(), wait(limit, until: { app.isTerminated }) else {
+    finish("process \(pid) opened its window, \(size), but did not quit within \(Int(limit)) s when asked")
+}
+print("launch-check: process \(pid) opened its window, \(size), and quit")
+finish()

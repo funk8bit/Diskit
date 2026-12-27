@@ -1,0 +1,27 @@
+#!/bin/sh
+set -eu
+
+swift_executable=$(command -v swift || true)
+
+if [ -n "$swift_executable" ]; then
+    swift_version=$("$swift_executable" --version 2>/dev/null || true)
+    if printf '%s\n' "$swift_version" | grep -Eq '^Swift version 6\.4(\.[0-9]+)? ' \
+        && printf '%s\n' "$swift_version" | grep -q '^Target: x86_64-unknown-linux-gnu$'; then
+        # Swift 6.4's default build system, swiftbuild, puts products where
+        # the client build scripts do not look, and its generated XCTest
+        # runner fails the strict package tests. Keep
+        # SwiftPM's native engine and product paths for both native clients
+        # and strict package tests.
+        case "${1-}" in
+            build|test|run)
+                swift_command=$1
+                shift
+                exec "$swift_executable" "$swift_command" --build-system native "$@"
+                ;;
+        esac
+        exec "$swift_executable" "$@"
+    fi
+fi
+
+echo "Swift 6.4.x for x86_64 Linux is unavailable on PATH; ask the user before changing the host toolchain." >&2
+exit 1

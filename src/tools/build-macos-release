@@ -1,0 +1,17 @@
+#!/bin/sh
+# Builds the macOS app for release, for both Mac architectures and signed locally, in
+# <new-build-directory>, and records there which commit it was built from.
+set -eu
+usage="Usage: src/tools/build-macos-release <new-build-directory>"
+build=${1:?$usage}
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+mkdir -p "$(dirname -- "$build")"
+mkdir "$build"
+build=$(CDPATH= cd -- "$build" && pwd)
+"$root/src/tools/write-build-identity" "$build" Release "arm64 x86_64"
+xcodebuild build -quiet -workspace "$root/src/Diskit.xcworkspace" \
+    -scheme DiskitApp -configuration Release \
+    -destination 'generic/platform=macOS' \
+    -derivedDataPath "$build/derived" \
+    ONLY_ACTIVE_ARCH=NO
+printf '%s\n' "$build/derived/Build/Products/Release/diskit.app"

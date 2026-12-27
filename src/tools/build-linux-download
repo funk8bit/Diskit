@@ -1,0 +1,47 @@
+#!/bin/sh
+# Builds a Linux client for distribution in a container, installs it into
+# <build-directory>/install, and records beside that which commit it was built from.
+# A program linked on a distribution tuned for newer processors is marked as needing
+# that processor level, whatever the flags, so a download is built on the oldest
+# system it is meant for instead.
+set -eu
+usage="Usage: src/tools/build-linux-download gtk|kde <image> <new-build-directory>"
+client=${1:?$usage} image=${2:?$usage} build=${3:?$usage}
+case $client in
+    gtk) program=diskit ;;
+    kde) program=diskit-kde ;;
+    *) echo "$usage" >&2; exit 2 ;;
+esac
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+mkdir -p "$(dirname -- "$build")"
+mkdir "$build"
+build=$(CDPATH= cd -- "$build" && pwd)
+"$root/src/tools/write-build-identity" "$build" Release x86_64
+
+# An image without Swift borrows the host's toolchain, read-only.
+set --
+if ! docker run --rm --network none --entrypoint sh "$image" -c 'command -v swift' >/dev/null; then
+    swift=$(readlink -f "$(command -v swift)")
+    toolchain=${swift%/usr/bin/*}
+    [ -x "$toolchain/usr/bin/swift" ] || { echo "No Swift toolchain in $image or on this host" >&2; exit 1; }
+    # The toolchain asks for ncurses by its development name.
+    mkdir "$build/lib"
+    ln -s /usr/lib/x86_64-linux-gnu/libncursesw.so.6 "$build/lib/libncursesw.so"
+    set -- -v "$toolchain:$toolchain:ro" -e "PATH=$toolchain/usr/bin:/usr/bin:/bin" -e LD_LIBRARY_PATH=/build/lib
+fi
+
+# Arch's Qt stops a program that copies its data at startup, which compilers do
+# by default and this flag prevents; other distributions' Qt accepts both.
+docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/build/home \
+    -e CXXFLAGS=-mno-direct-extern-access "$@" \
+    -v "$root:/src:ro" -v "$build:/build" --entrypoint sh "$image" -euc '
+        mkdir -p "$HOME"
+        /src/src/tools/build-'"$client"'-product /build Release
+        cmake --install /build/'"$client"'-product --prefix /build/install'
+
+level=$(readelf -n "$build/install/bin/$program" | sed -n 's/.*x86 ISA needed: //p')
+[ "$level" = x86-64-baseline ] || {
+    echo "$program needs processor level '$level', not x86-64-baseline: build it in an image of a generic distribution" >&2
+    exit 1
+}
+printf '%s\n' "$build/install"

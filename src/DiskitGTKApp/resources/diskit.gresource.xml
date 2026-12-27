@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/io/github/funk8bit/Diskit">
+    <file>style.css</file>
+@DISKIT_ICON_RESOURCES@
+    <file alias="icons/sunburst-view.svg">icons/sunburst-view.svg</file>
+    <file alias="icons/treemap-view.svg">icons/treemap-view.svg</file>
+  </gresource>
+</gresources>

@@ -1,0 +1,21 @@
+// The generated version text is UTF-8.
+#pragma code_page(65001)
+#include "resource.h"
+#include <winver.h>
+#include "DiskitVersion.g.h"
+
+IDI_APP_ICON ICON "Assets\\AppIcon.ico"
+
+// Shown by Explorer's Details tab, Task Manager and the taskbar's group name.
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION DISKIT_VERSION_MAJOR, DISKIT_VERSION_MINOR, DISKIT_VERSION_PATCH, 0
+PRODUCTVERSION DISKIT_VERSION_MAJOR, DISKIT_VERSION_MINOR, DISKIT_VERSION_PATCH, 0
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+FILEFLAGS 0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+// The product name per locale, generated from the catalog's desktop.name.
+#include "DiskitVersionStrings.g.rc"
+END

@@ -1,0 +1,42 @@
+#!/bin/sh
+set -eu
+
+project_root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+python3 "$project_root/src/tools/localization.py" --check-swift
+configuration=${2:-Debug}
+build_root=${1:?Usage: src/tools/build-gtk-product <allocated-build-directory> [Debug|Release]}
+
+case "$configuration" in
+    Debug|Release) ;;
+    *) echo "Configuration must be Debug or Release" >&2; exit 2 ;;
+esac
+
+mkdir -p "$build_root"
+build_root=$(CDPATH= cd -- "$build_root" && pwd)
+swift_configuration=$(printf '%s' "$configuration" | tr '[:upper:]' '[:lower:]')
+swift_scratch="$build_root/swift"
+cmake_build="$build_root/gtk-product"
+xdg_cache="$build_root/cache"
+clang_cache="$build_root/clang-cache"
+
+mkdir -p "$xdg_cache" "$clang_cache"
+XDG_CACHE_HOME="$xdg_cache" CLANG_MODULE_CACHE_PATH="$clang_cache" \
+    "$project_root/src/tools/swift-linux-local" build \
+    --package-path "$project_root/src/Packages/DiskitKit" \
+    --scratch-path "$swift_scratch" \
+    -c "$swift_configuration" --product DiskitFrontendBridge --static-swift-stdlib \
+    -Xswiftc -warnings-as-errors
+
+bridge=$(find "$swift_scratch" -type f \
+    -path "*/$swift_configuration/libDiskitFrontendBridge.a" -print -quit)
+if [ -z "$bridge" ]; then
+    echo "Swift bridge was not found below $swift_scratch" >&2
+    exit 1
+fi
+
+cmake -S "$project_root/src/DiskitGTKApp" -B "$cmake_build" -G Ninja \
+    -DCMAKE_BUILD_TYPE="$configuration" \
+    -DDISKIT_BRIDGE_LIBRARY="$bridge"
+cmake --build "$cmake_build" --parallel
+
+printf '%s\n' "$cmake_build/diskit"

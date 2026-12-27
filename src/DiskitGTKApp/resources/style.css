@@ -1,0 +1,53 @@
+.diskit-policy-summary {
+  padding: 16px;
+  border-radius: 12px;
+  background-color: alpha(currentColor, 0.07);
+}
+
+.diskit-status-action {
+  min-width: 16px;
+  min-height: 16px;
+  padding: 0;
+}
+
+#diskit-overview .card {
+  padding: 16px;
+  border-radius: 12px;
+  background-color: alpha(currentColor, 0.07);
+}
+
+#diskit-overview flowboxchild {
+  padding: 0;
+}
+
+.diskit-switch-row {
+  padding: 8px 12px;
+}
+
+.diskit-message-page {
+  margin: 24px;
+}
+
+.diskit-selection-indicator {
+  border-radius: 2px;
+  background-color: transparent;
+}
+
+columnview row:selected .diskit-selection-indicator {
+  background-color: @theme_selected_bg_color;
+}
+
+.numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+.diskit-gathered-row { background-color: alpha(#238b45, 0.35); border-radius: 4px; padding: 4px; }
+#diskit-gathered-pane { border-top: 1px solid alpha(currentColor, 0.25); padding-top: 6px; }
+
+#diskit-item-details {
+  background-color: @theme_base_color;
+  color: @theme_text_color;
+  border: 1px solid alpha(currentColor, 0.2);
+  border-radius: 8px;
+  padding: 0;
+}

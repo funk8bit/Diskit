@@ -1,0 +1,94 @@
+{
+  "about": "Build and test requirements read by src/tools/check-build-env.py. Platforms: all (every host), macos, linux, windows. Each has build (missing ones fail the check) and tests (checked with --tests; missing ones are warnings); windows also has arm64 (checked with --arm64 for the ARM64 app; missing ones fail the check). Kinds: path (paths: alternatives, relative to the project root unless absolute; globs and environment variables such as %LOCALAPPDATA% or $HOME expand; type file or dir; all true when every path must exist rather than any one), tool (names: alternatives on PATH; optional version), command (run: argv whose output must match pattern; optional min and below), pkgconfig (module; optional min), cmake-package (package, found under CMAKE_PREFIX_PATH, /usr or /usr/local; optional min). version: {args, pattern, min, below}; pattern's first group is the version; min is inclusive and below exclusive. note is printed with a gap.",
+  "platforms": {
+    "all": {
+      "build": [
+        {"kind": "tool", "name": "git", "names": ["git"], "note": "Build identity and the step tools read the commit."},
+        {"kind": "path", "name": "Swift package manifest", "paths": ["src/Packages/DiskitKit/Package.swift"], "type": "file"},
+        {"kind": "path", "name": "Shared core sources", "paths": ["src/Packages/DiskitKit/Sources/CDiskitProduct", "src/Packages/DiskitKit/Sources/DiskitLocalization", "src/Packages/DiskitKit/Sources/DiskitProductCore", "src/Packages/DiskitKit/Sources/DiskitFrontendCore", "src/Packages/DiskitKit/Sources/DiskitScanner"], "type": "dir", "all": true},
+        {"kind": "path", "name": "Shared translation table", "paths": ["src/localization/Localizable.xcstrings"], "type": "file"},
+        {"kind": "path", "name": "Catalog checker and generator", "paths": ["src/tools/localization.py"], "type": "file"},
+        {"kind": "path", "name": "Version file", "paths": ["src/VERSION"], "type": "file"}
+      ],
+      "tests": [
+        {"kind": "path", "name": "Shared package test targets", "paths": ["src/Packages/DiskitKit/Tests/DiskitFrontendCoreTests", "src/Packages/DiskitKit/Tests/DiskitProductCoreTests", "src/Packages/DiskitKit/Tests/DiskitScannerTests"], "type": "dir", "all": true}
+      ]
+    },
+    "macos": {
+      "build": [
+        {"kind": "command", "name": "Full Xcode selected by xcode-select", "run": ["xcode-select", "-p"], "pattern": "(\\.app/Contents/Developer)", "note": "Select an Xcode.app with the user's direction; the Command Line Tools alone cannot build the app."},
+        {"kind": "tool", "name": "xcodebuild", "names": ["xcodebuild"], "version": {"args": ["-version"], "pattern": "Xcode (\\d+(?:\\.\\d+)*)"}},
+        {"kind": "tool", "name": "Swift 6", "names": ["swift"], "version": {"args": ["--version"], "pattern": "Swift version (\\d+(?:\\.\\d+)*)", "min": "6.0"}},
+        {"kind": "command", "name": "macOS SDK 14.0 or newer", "run": ["xcrun", "--sdk", "macosx", "--show-sdk-version"], "pattern": "(\\d+(?:\\.\\d+)*)", "min": "14.0"},
+        {"kind": "tool", "name": "Python 3", "names": ["python3"], "version": {"args": ["--version"], "pattern": "Python (\\d+(?:\\.\\d+)*)", "min": "3.8"}, "note": "The app's shared-catalog build phase runs it."},
+        {"kind": "path", "name": "Xcode workspace and app sources", "paths": ["src/Diskit.xcworkspace", "src/DiskitApp"], "type": "dir", "all": true},
+        {"kind": "path", "name": "macOS package sources", "paths": ["src/Packages/DiskitKit/Sources/DiskitStalenessBenchmark", "src/Packages/DiskitKit/Sources/DiskitMacAdapter", "src/Packages/DiskitKit/Sources/DiskitMacProfiler"], "type": "dir", "all": true}
+      ],
+      "tests": [
+        {"kind": "path", "name": "App test sources", "paths": ["src/DiskitAppTests"], "type": "dir"},
+        {"kind": "path", "name": "macOS package test targets", "paths": ["src/Packages/DiskitKit/Tests/DiskitMacAdapterTests"], "type": "dir"},
+        {"kind": "path", "name": "macOS launch check", "paths": ["src/tests/macos/launch-check"], "type": "file"}
+      ]
+    },
+    "linux": {
+      "build": [
+        {"kind": "tool", "name": "Swift 6.4", "names": ["swift"], "version": {"args": ["--version"], "pattern": "Swift version (\\d+(?:\\.\\d+)*)", "min": "6.4", "below": "6.5"}, "note": "src/tools/swift-linux-local accepts only Swift 6.4.x targeting x86_64-unknown-linux-gnu."},
+        {"kind": "tool", "name": "C compiler", "names": ["cc", "gcc", "clang"]},
+        {"kind": "tool", "name": "C++20 compiler", "names": ["c++", "g++", "clang++"]},
+        {"kind": "tool", "name": "CMake 3.24", "names": ["cmake"], "version": {"args": ["--version"], "pattern": "cmake version (\\d+(?:\\.\\d+)*)", "min": "3.24"}},
+        {"kind": "tool", "name": "Ninja", "names": ["ninja"]},
+        {"kind": "tool", "name": "Python 3", "names": ["python3"], "version": {"args": ["--version"], "pattern": "Python (\\d+(?:\\.\\d+)*)", "min": "3.8"}},
+        {"kind": "tool", "name": "pkg-config", "names": ["pkg-config", "pkgconf"]},
+        {"kind": "pkgconfig", "module": "gtk4", "min": "4.12"},
+        {"kind": "pkgconfig", "module": "gio-unix-2.0"},
+        {"kind": "tool", "name": "glib-compile-resources", "names": ["glib-compile-resources"]},
+        {"kind": "cmake-package", "package": "Qt6", "min": "6.8"},
+        {"kind": "cmake-package", "package": "Qt6Core"},
+        {"kind": "cmake-package", "package": "Qt6DBus"},
+        {"kind": "cmake-package", "package": "Qt6Gui"},
+        {"kind": "cmake-package", "package": "Qt6Widgets"},
+        {"kind": "cmake-package", "package": "Qt6Qml"},
+        {"kind": "cmake-package", "package": "Qt6Quick"},
+        {"kind": "cmake-package", "package": "Qt6QuickControls2"},
+        {"kind": "cmake-package", "package": "KF6Kirigami"},
+        {"kind": "cmake-package", "package": "KF6KIO"},
+        {"kind": "tool", "name": "Qt lrelease", "names": ["lrelease6", "lrelease", "/usr/lib/qt6/bin/lrelease"]},
+        {"kind": "path", "name": "KDE and GTK client sources", "paths": ["src/DiskitKDEApp", "src/DiskitGTKApp"], "type": "dir", "all": true},
+        {"kind": "path", "name": "Linux package sources", "paths": ["src/Packages/DiskitKit/Sources/CDiskitLinux", "src/Packages/DiskitKit/Sources/DiskitCommandCore", "src/Packages/DiskitKit/Sources/DiskitLinuxAdapter", "src/Packages/DiskitKit/Sources/DiskitLinuxCommand", "src/Packages/DiskitKit/Sources/DiskitFrontendBridge", "src/Packages/DiskitKit/Sources/DiskitLinuxCLI", "src/Packages/DiskitKit/Sources/DiskitLinuxProfiler"], "type": "dir", "all": true},
+        {"kind": "path", "name": "Linux build tools", "paths": ["src/tools/build-gtk-product", "src/tools/build-kde-product", "src/tools/swift-linux-local", "src/tools/linux-icons.cmake", "src/tools/linux-swift-bridge.cmake", "src/tools/linux-glibc-math.cpp", "src/tools/localization-qt.py", "src/tools/package-kde-product"], "type": "file", "all": true},
+        {"kind": "path", "name": "Linux icons", "paths": ["resources/artwork/linux/16.png", "resources/artwork/linux/24.png", "resources/artwork/linux/32.png", "resources/artwork/linux/48.png", "resources/artwork/linux/64.png", "resources/artwork/linux/96.png", "resources/artwork/linux/128.png", "resources/artwork/linux/256.png", "resources/artwork/linux/512.png"], "type": "file", "all": true}
+      ],
+      "tests": [
+        {"kind": "tool", "name": "kwin_wayland", "names": ["kwin_wayland"], "note": "The launch check runs the client in a virtual KWin."},
+        {"kind": "tool", "name": "dbus-daemon", "names": ["dbus-daemon"], "note": "The launch check starts a private D-Bus session."},
+        {"kind": "tool", "name": "gdbus", "names": ["gdbus"], "note": "The launch check asks KWin for its windows with it."},
+        {"kind": "path", "name": "Linux launch check", "paths": ["src/tests/linux/launch-check"], "type": "file"},
+        {"kind": "path", "name": "Linux package test targets", "paths": ["src/Packages/DiskitKit/Tests/CFrontendBridgeTestSupport", "src/Packages/DiskitKit/Tests/DiskitCommandCoreTests", "src/Packages/DiskitKit/Tests/DiskitLinuxAdapterTests", "src/Packages/DiskitKit/Tests/DiskitLinuxCommandTests", "src/Packages/DiskitKit/Tests/DiskitFrontendBridgeTests"], "type": "dir", "all": true}
+      ]
+    },
+    "windows": {
+      "build": [
+        {"kind": "command", "name": "Visual Studio 18 with the x64 C++, ATL and C++ Windows App SDK tools", "run": ["%ProgramFiles(x86)%/Microsoft Visual Studio/Installer/vswhere.exe", "-version", "[18.0,19.0)", "-products", "*", "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "Microsoft.VisualStudio.Component.VC.ATL", "Microsoft.VisualStudio.Component.WindowsAppSdkSupport.Cpp", "-property", "installationVersion"], "pattern": "(\\d+(?:\\.\\d+)+)", "note": "The project builds with the v145 C++ tools of Visual Studio 18. One installation needs Microsoft.VisualStudio.Component.VC.Tools.x86.x64, Microsoft.VisualStudio.Component.VC.ATL and Microsoft.VisualStudio.Component.WindowsAppSdkSupport.Cpp; Build Tools does not offer the last."},
+        {"kind": "path", "name": "Windows SDK 10.0.26100.0", "paths": ["%ProgramFiles(x86)%/Windows Kits/10/Include/10.0.26100.0"], "type": "dir"},
+        {"kind": "path", "name": "Swift 6.3.3 toolchain", "paths": ["%LOCALAPPDATA%/Programs/Swift/Toolchains/6.3.3*/usr/bin/swift.exe", "%SWIFT_ROOT%/Toolchains/6.3.3+Asserts/usr/bin/swift.exe"], "type": "file", "note": "src/tools/Enter-WindowsSwiftEnvironment.ps1 loads exactly this version."},
+        {"kind": "path", "name": "Swift 6.3.3 runtime", "paths": ["%LOCALAPPDATA%/Programs/Swift/Runtimes/6.3.3/usr/bin", "%SWIFT_ROOT%/Runtimes/6.3.3/usr/bin"], "type": "dir"},
+        {"kind": "path", "name": "Swift 6.3.3 Windows platform SDK", "paths": ["%LOCALAPPDATA%/Programs/Swift/Platforms/6.3.3/Windows.platform/Developer/SDKs/Windows.sdk", "%SWIFT_ROOT%/Platforms/6.3.3/Windows.platform/Developer/SDKs/Windows.sdk"], "type": "dir"},
+        {"kind": "tool", "name": "Python 3", "names": ["python"], "version": {"args": ["--version"], "pattern": "Python (\\d+(?:\\.\\d+)*)", "min": "3.8"}, "note": "The build script runs the catalog check with python."},
+        {"kind": "path", "name": "WinUI project", "paths": ["src/DiskitWinApp/DiskitWinApp.vcxproj"], "type": "file"},
+        {"kind": "path", "name": "Windows build tools", "paths": ["src/tools/Build-WinUIFrontend.ps1", "src/tools/Enter-WindowsSwiftEnvironment.ps1", "src/tools/SwiftTemporary.ps1", "src/tools/localization-winui.py"], "type": "file", "all": true},
+        {"kind": "path", "name": "Windows package sources", "paths": ["src/Packages/DiskitKit/Sources/CDiskitWindows", "src/Packages/DiskitKit/Sources/DiskitCommandCore", "src/Packages/DiskitKit/Sources/DiskitFrontendBridge", "src/Packages/DiskitKit/Sources/DiskitWindowsAdapter", "src/Packages/DiskitKit/Sources/DiskitWindowsCommand", "src/Packages/DiskitKit/Sources/DiskitWindowsCLI", "src/Packages/DiskitKit/Sources/DiskitWindowsMFT", "src/Packages/DiskitKit/Sources/DiskitWindowsMFTAdapter", "src/Packages/DiskitKit/Sources/DiskitWindowsMFTComparison", "src/Packages/DiskitKit/Sources/DiskitWindowsMFTInventory", "src/Packages/DiskitKit/Sources/DiskitWindowsProfiler"], "type": "dir", "all": true},
+        {"kind": "path", "name": "Long-path manifest", "paths": ["src/Packages/DiskitKit/Windows/LongPathAware.manifest"], "type": "file"}
+      ],
+      "arm64": [
+        {"kind": "command", "name": "Visual Studio 18 with the ARM64 C++ and ATL tools and the .NET Framework 4.8.1 SDK", "run": ["%ProgramFiles(x86)%/Microsoft Visual Studio/Installer/vswhere.exe", "-version", "[18.0,19.0)", "-products", "*", "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "Microsoft.VisualStudio.Component.WindowsAppSdkSupport.Cpp", "Microsoft.VisualStudio.Component.VC.Tools.ARM64", "Microsoft.VisualStudio.Component.VC.ATL.ARM64", "Microsoft.Net.Component.4.8.1.SDK", "-property", "installationVersion"], "pattern": "(\\d+(?:\\.\\d+)+)", "note": "The installation that builds x64 also needs Microsoft.VisualStudio.Component.VC.Tools.ARM64, Microsoft.VisualStudio.Component.VC.ATL.ARM64 and Microsoft.Net.Component.4.8.1.SDK; older .NET Framework SDKs have no ARM64 libraries."},
+        {"kind": "path", "name": "Swift 6.3.3 ARM64 libraries", "paths": ["%LOCALAPPDATA%/Programs/Swift/Platforms/6.3.3/Windows.platform/Developer/SDKs/Windows.sdk/usr/lib/swift/windows/aarch64", "%SWIFT_ROOT%/Platforms/6.3.3/Windows.platform/Developer/SDKs/Windows.sdk/usr/lib/swift/windows/aarch64"], "type": "dir", "note": "The x64 toolchain builds for ARM64 with them; no ARM64 toolchain is needed."},
+        {"kind": "path", "name": "Swift 6.3.3 ARM64 runtime", "paths": ["%LOCALAPPDATA%/Programs/Swift/Redistributables/6.3.3/rtl.arm64.msm", "%SWIFT_ROOT%/Redistributables/6.3.3/rtl.arm64.msm"], "type": "file"}
+      ],
+      "tests": [
+        {"kind": "tool", "name": "PowerShell 7", "names": ["pwsh"], "version": {"args": ["-NoProfile", "-Command", "$PSVersionTable.PSVersion.ToString()"], "pattern": "(\\d+(?:\\.\\d+)*)", "min": "7.0"}, "note": "The launch check runs under pwsh."},
+        {"kind": "path", "name": "Windows launch check", "paths": ["src/tests/windows/launch-check.ps1"], "type": "file"},
+        {"kind": "path", "name": "Windows package test targets", "paths": ["src/Packages/DiskitKit/Tests/DiskitCommandCoreTests", "src/Packages/DiskitKit/Tests/DiskitFrontendBridgeTests", "src/Packages/DiskitKit/Tests/DiskitWindowsAdapterTests", "src/Packages/DiskitKit/Tests/DiskitWindowsCommandTests", "src/Packages/DiskitKit/Tests/DiskitWindowsMFTAdapterTests", "src/Packages/DiskitKit/Tests/DiskitWindowsMFTComparisonTests", "src/Packages/DiskitKit/Tests/DiskitWindowsMFTTests"], "type": "dir", "all": true}
+      ]
+    }
+  }
+}

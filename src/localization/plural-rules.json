@@ -1,0 +1,16 @@
+{
+  "en": {"categories": ["one", "other"], "gettext": "nplurals=2; plural=(n != 1);"},
+  "de": {"categories": ["one", "other"], "gettext": "nplurals=2; plural=(n != 1);"},
+  "es": {"categories": ["one", "other"], "gettext": "nplurals=2; plural=(n != 1);"},
+  "fr": {"categories": ["one", "other"], "gettext": "nplurals=2; plural=(n > 1);"},
+  "ja": {"categories": ["other"], "gettext": "nplurals=1; plural=0;"},
+  "it": {"categories": ["one", "other"], "gettext": "nplurals=2; plural=(n != 1);"},
+  "ko": {"categories": ["other"], "gettext": "nplurals=1; plural=0;"},
+  "pt": {"categories": ["one", "other"], "gettext": "nplurals=2; plural=(n != 1);"},
+  "pt-BR": {"categories": ["one", "other"], "gettext": "nplurals=2; plural=(n > 1);"},
+  "zh": {"categories": ["other"], "gettext": "nplurals=1; plural=0;"},
+  "pl": {"categories": ["one", "few", "many"], "gettext": "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"},
+  "tr": {"categories": ["other"], "gettext": "nplurals=1; plural=0;"},
+  "ru": {"categories": ["one", "few", "many"], "gettext": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"},
+  "ar": {"categories": ["zero", "one", "two", "few", "many", "other"], "gettext": "nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);"}
+}

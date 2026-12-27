@@ -1,0 +1,157 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		100000000000000000000101 /* DiskitApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000001 /* DiskitApp.swift */; };
+		100000000000000000000102 /* DiskitAppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000002 /* DiskitAppTests.swift */; };
+		100000000000000000000104 /* DiskitScanner in Frameworks */ = {isa = PBXBuildFile; productRef = 100000000000000000000401 /* DiskitScanner */; };
+		100000000000000000000105 /* DiskitMacAdapter in Frameworks */ = {isa = PBXBuildFile; productRef = 100000000000000000000402 /* DiskitMacAdapter */; };
+		100000000000000000000106 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000004 /* PrivacyInfo.xcprivacy */; };
+		100000000000000000000107 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000005 /* Localizable.xcstrings */; };
+		100000000000000000000108 = {isa = PBXBuildFile; fileRef = 100000000000000000000006; };
+		100000000000000000000109 = {isa = PBXBuildFile; productRef = 100000000000000000000403; };
+		10000000000000000000010A = {isa = PBXBuildFile; fileRef = 100000000000000000000007; };
+		10000000000000000000010B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000008; };
+		10000000000000000000010F /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000000C /* InfoPlist.xcstrings */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		100000000000000000000303 = {isa = PBXContainerItemProxy; containerPortal = 100000000000000000000000 /* Project object */; proxyType = 1; remoteGlobalIDString = 100000000000000000000010; remoteInfo = DiskitApp; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		100000000000000000000001 /* DiskitApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskitApp.swift; sourceTree = "<group>"; };
+		100000000000000000000002 /* DiskitAppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskitAppTests.swift; sourceTree = "<group>"; };
+		100000000000000000000004 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		100000000000000000000005 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = ../localization/Localizable.xcstrings; sourceTree = "<group>"; };
+		100000000000000000000011 /* diskit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = diskit.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		100000000000000000000021 /* DiskitAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DiskitAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		100000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreemapTree.swift; sourceTree = "<group>"; };
+		100000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreemapWorkspace.swift; sourceTree = "<group>"; };
+		100000000000000000000008 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		10000000000000000000000B /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		10000000000000000000000C /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		100000000000000000000111 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (100000000000000000000109, 100000000000000000000104 /* DiskitScanner in Frameworks */, 100000000000000000000105 /* DiskitMacAdapter in Frameworks */,); runOnlyForDeploymentPostprocessing = 0; };
+		100000000000000000000121 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		100000000000000000000040 = {
+			isa = PBXGroup;
+			children = (
+				100000000000000000000041 /* DiskitApp */,
+				100000000000000000000042 /* DiskitAppTests */,
+				100000000000000000000044 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		100000000000000000000041 /* DiskitApp */ = {isa = PBXGroup; children = (100000000000000000000008, 100000000000000000000007, 100000000000000000000006, 100000000000000000000001 /* DiskitApp.swift */, 100000000000000000000005 /* Localizable.xcstrings */, 10000000000000000000000C /* InfoPlist.xcstrings */, 100000000000000000000004 /* PrivacyInfo.xcprivacy */, 10000000000000000000000B /* Debug.xcconfig */,); name = DiskitApp; sourceTree = "<group>"; };
+		100000000000000000000042 /* DiskitAppTests */ = {isa = PBXGroup; children = (100000000000000000000002 /* DiskitAppTests.swift */,); path = ../DiskitAppTests; sourceTree = "<group>"; };
+		100000000000000000000044 /* Products */ = {isa = PBXGroup; children = (100000000000000000000011 /* diskit.app */, 100000000000000000000021 /* DiskitAppTests.xctest */,); name = Products; sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		100000000000000000000010 /* DiskitApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 100000000000000000000210;
+			buildPhases = (100000000000000000000113 /* Check shared catalog */, 100000000000000000000110, 100000000000000000000111, 100000000000000000000112,);
+			buildRules = ();
+			dependencies = ();
+			name = DiskitApp;
+			packageProductDependencies = (100000000000000000000403, 100000000000000000000401 /* DiskitScanner */, 100000000000000000000402 /* DiskitMacAdapter */,);
+			productName = diskit;
+			productReference = 100000000000000000000011 /* diskit.app */;
+			productType = "com.apple.product-type.application";
+		};
+		100000000000000000000020 /* DiskitAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 100000000000000000000220;
+			buildPhases = (100000000000000000000120, 100000000000000000000121, 100000000000000000000122,);
+			buildRules = ();
+			dependencies = (100000000000000000000302,);
+			name = DiskitAppTests;
+			packageProductDependencies = ();
+			productName = DiskitAppTests;
+			productReference = 100000000000000000000021 /* DiskitAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		100000000000000000000000 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2660;
+				LastUpgradeCheck = 2660;
+				TargetAttributes = {
+					100000000000000000000010 = {CreatedOnToolsVersion = 26.6; };
+					100000000000000000000020 = {CreatedOnToolsVersion = 26.6; };
+				};
+			};
+			buildConfigurationList = 100000000000000000000200;
+			compatibilityVersion = "Xcode 16.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, "en-US", "en-GB", "es-ES", "fr-FR", "de-DE", "zh-CN", "ja-JP", "ru-RU", "pt-PT", "pt-BR", "it-IT", "ar-SA", "ko-KR", "pl-PL", "tr-TR", "zh-TW", Base,);
+			mainGroup = 100000000000000000000040;
+			packageReferences = (100000000000000000000400 /* XCLocalSwiftPackageReference "DiskitKit" */,);
+			productRefGroup = 100000000000000000000044 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (100000000000000000000010, 100000000000000000000020,);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		100000000000000000000112 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (10000000000000000000010B /* Assets.xcassets in Resources */, 100000000000000000000107 /* Localizable.xcstrings in Resources */, 10000000000000000000010F /* InfoPlist.xcstrings in Resources */, 100000000000000000000106 /* PrivacyInfo.xcprivacy in Resources */,); runOnlyForDeploymentPostprocessing = 0; };
+		100000000000000000000122 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		100000000000000000000113 /* Check shared catalog */ = {isa = PBXShellScriptBuildPhase; buildActionMask = 2147483647; files = (); inputFileListPaths = (); inputPaths = ("$(SRCROOT)/../tools/localization.py", "$(SRCROOT)/../localization/Localizable.xcstrings", "$(SRCROOT)/../Packages/DiskitKit/Sources/DiskitLocalization/ProductMessageKey.generated.swift", "$(SRCROOT)/InfoPlist.xcstrings", "$(SRCROOT)/DiskitApp.swift", "$(SRCROOT)/TreemapTree.swift", "$(SRCROOT)/TreemapWorkspace.swift",); name = "Check shared catalog"; outputFileListPaths = (); outputPaths = ("$(DERIVED_FILE_DIR)/shared-catalog-check.stamp",); runOnlyForDeploymentPostprocessing = 0; shellPath = /bin/sh; shellScript = "# A stale ProductMessageKey.generated.swift or InfoPlist.xcstrings, or inline text in the app, stops the build, as on Linux and Windows.\npython3 \"$SRCROOT/../tools/localization.py\" --check-swift || { echo \"error: Shared catalog check failed; run python3 src/tools/localization.py --write-swift\" >&2; exit 1; }\ntouch \"$DERIVED_FILE_DIR/shared-catalog-check.stamp\"\n"; };
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		100000000000000000000110 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (10000000000000000000010A, 100000000000000000000108, 100000000000000000000101 /* DiskitApp.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
+		100000000000000000000120 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (100000000000000000000102 /* DiskitAppTests.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		100000000000000000000302 = {isa = PBXTargetDependency; target = 100000000000000000000010 /* DiskitApp */; targetProxy = 100000000000000000000303; };
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		100000000000000000000201 = {isa = XCBuildConfiguration; baseConfigurationReference = 10000000000000000000000B /* Debug.xcconfig */; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_WARN_DOCUMENTATION_COMMENTS = YES; CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES; ENABLE_TESTABILITY = YES; GCC_TREAT_WARNINGS_AS_ERRORS = YES; MACOSX_DEPLOYMENT_TARGET = 14.0; ONLY_ACTIVE_ARCH = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; SWIFT_STRICT_CONCURRENCY = complete; SWIFT_SUPPRESS_WARNINGS = NO; SWIFT_TREAT_WARNINGS_AS_ERRORS = YES; SWIFT_VERSION = 6.0; }; name = Debug; };
+		100000000000000000000202 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_WARN_DOCUMENTATION_COMMENTS = YES; CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES; GCC_TREAT_WARNINGS_AS_ERRORS = YES; MACOSX_DEPLOYMENT_TARGET = 14.0; SWIFT_COMPILATION_MODE = wholemodule; SWIFT_OPTIMIZATION_LEVEL = "-O"; SWIFT_STRICT_CONCURRENCY = complete; SWIFT_SUPPRESS_WARNINGS = NO; SWIFT_TREAT_WARNINGS_AS_ERRORS = YES; SWIFT_VERSION = 6.0; }; name = Release; };
+		100000000000000000000211 = {isa = XCBuildConfiguration; buildSettings = {COMBINE_HIDPI_IMAGES = YES; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CURRENT_PROJECT_VERSION = 21.07.26.151; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities"; MARKETING_VERSION = 0.9; PRODUCT_BUNDLE_IDENTIFIER = io.github.funk8bit.Diskit; PRODUCT_MODULE_NAME = Diskit; PRODUCT_NAME = diskit; SDKROOT = macosx; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; SWIFT_EMIT_LOC_STRINGS = YES; }; name = Debug; };
+		100000000000000000000212 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; COMBINE_HIDPI_IMAGES = YES; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CURRENT_PROJECT_VERSION = 21.07.26.151; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; DEPLOYMENT_POSTPROCESSING = YES; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities"; MARKETING_VERSION = 0.9; PRODUCT_BUNDLE_IDENTIFIER = io.github.funk8bit.Diskit; PRODUCT_MODULE_NAME = Diskit; PRODUCT_NAME = diskit; SDKROOT = macosx; STRIP_STYLE = debugging; SWIFT_EMIT_LOC_STRINGS = YES; }; name = Release; };
+		100000000000000000000221 = {isa = XCBuildConfiguration; buildSettings = {BUNDLE_LOADER = "$(TEST_HOST)"; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = io.github.funk8bit.DiskitAppTests; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = macosx; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/diskit.app/Contents/MacOS/diskit"; }; name = Debug; };
+		100000000000000000000222 = {isa = XCBuildConfiguration; buildSettings = {BUNDLE_LOADER = "$(TEST_HOST)"; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = io.github.funk8bit.DiskitAppTests; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = macosx; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/diskit.app/Contents/MacOS/diskit"; }; name = Release; };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		100000000000000000000200 = {isa = XCConfigurationList; buildConfigurations = (100000000000000000000201, 100000000000000000000202,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		100000000000000000000210 = {isa = XCConfigurationList; buildConfigurations = (100000000000000000000211, 100000000000000000000212,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		100000000000000000000220 = {isa = XCConfigurationList; buildConfigurations = (100000000000000000000221, 100000000000000000000222,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		100000000000000000000400 /* XCLocalSwiftPackageReference "DiskitKit" */ = {isa = XCLocalSwiftPackageReference; relativePath = ../Packages/DiskitKit; };
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		100000000000000000000401 /* DiskitScanner */ = {isa = XCSwiftPackageProductDependency; package = 100000000000000000000400 /* XCLocalSwiftPackageReference "DiskitKit" */; productName = DiskitScanner; };
+		100000000000000000000402 /* DiskitMacAdapter */ = {isa = XCSwiftPackageProductDependency; package = 100000000000000000000400 /* XCLocalSwiftPackageReference "DiskitKit" */; productName = DiskitMacAdapter; };
+		100000000000000000000403 = {isa = XCSwiftPackageProductDependency; package = 100000000000000000000400; productName = DiskitProductCore; };
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 100000000000000000000000 /* Project object */;
+}

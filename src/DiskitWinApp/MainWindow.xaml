@@ -1,0 +1,1002 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="DiskitWinApp.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:DiskitWinApp">
+    <Grid x:Name="RootLayout">
+        <Grid.Resources>
+            <Style x:Key="DynamicSecondaryTextStyle" TargetType="TextBlock">
+                <Setter Property="Foreground"
+                        Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Style>
+            <Style x:Key="DynamicCaptionTextStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground"
+                        Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Style>
+            <Style x:Key="DynamicBarStyle" TargetType="Rectangle">
+                <Setter Property="Fill"
+                        Value="{ThemeResource AccentFillColorDefaultBrush}" />
+            </Style>
+            <Style x:Key="DynamicCardStyle" TargetType="Border">
+                <Setter Property="Background"
+                        Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush"
+                        Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            </Style>
+            <Style x:Key="AccentActionButtonStyle"
+                   TargetType="Button"
+                   BasedOn="{StaticResource AccentButtonStyle}">
+                <Setter Property="MinWidth" Value="72" />
+                <Setter Property="Padding" Value="14,6" />
+            </Style>
+            <Style x:Key="SunburstCenterButtonStyle" TargetType="Button">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="UseSystemFocusVisuals" Value="True" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid Background="Transparent">
+                                <ContentPresenter
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </Grid.Resources>
+
+        <Border x:Name="ThemeBrushProbe"
+                Visibility="Collapsed"
+                Background="{ThemeResource AccentFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" />
+        <Border x:Name="ThemeOnAccentBrushProbe"
+                Visibility="Collapsed"
+                Background="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+        <TextBlock x:Name="ThemeTextBrushProbe"
+                   Visibility="Collapsed"
+                   Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+
+        <Grid x:Name="OverviewLayout" Padding="32,28" RowSpacing="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <StackPanel x:Name="OverviewHeader">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel x:Name="OverviewTitleGroup" Spacing="5">
+                        <TextBlock x:Name="OverviewTitleText"
+                                   Style="{StaticResource TitleTextBlockStyle}" />
+                        <TextBlock x:Name="OverviewDescriptionText"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                    <StackPanel x:Name="OverviewProductGroup" Grid.Column="1" HorizontalAlignment="Right" Spacing="2">
+                        <TextBlock x:Name="OverviewProductText" HorizontalAlignment="Right"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock x:Name="OverviewStatusText" HorizontalAlignment="Right"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Outcome of an MFT request that did not start a scan here;
+                     collapsed while closed so it adds no space. -->
+                <InfoBar x:Name="OverviewNotice" Margin="0,16,0,0"
+                         AutomationProperties.AutomationId="overview.notice"
+                         AutomationProperties.LiveSetting="Polite"
+                         IsClosable="True" IsOpen="False" Visibility="Collapsed" />
+            </StackPanel>
+
+            <Grid x:Name="OverviewCards" Grid.Row="1" ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="OverviewFirstColumn" Width="2*" />
+                    <ColumnDefinition x:Name="OverviewSecondColumn" Width="3*" />
+                </Grid.ColumnDefinitions>
+                <Border x:Name="OverviewChooseCard" Padding="20" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="8">
+                    <StackPanel HorizontalAlignment="Center" Spacing="8">
+                        <FontIcon HorizontalAlignment="Center" FontSize="28" Glyph="&#xE710;" />
+                        <TextBlock x:Name="OverviewChooseText" HorizontalAlignment="Center"
+                                   TextAlignment="Center" TextWrapping="Wrap"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock x:Name="OverviewChooseHelpText" HorizontalAlignment="Center"
+                                   TextAlignment="Center" TextWrapping="Wrap"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <Button x:Name="OverviewFolderButton"
+                                 AutomationProperties.AutomationId="overview.scan-folder"
+                                 HorizontalAlignment="Center" Margin="0,4,0,0"
+                                 Style="{StaticResource AccentActionButtonStyle}" />
+                        <Button x:Name="OverviewMFTFolderButton"
+                                AutomationProperties.AutomationId="overview.mft-scan-folder"
+                                HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+                <Border x:Name="OverviewAccessCard" Grid.Column="1" Padding="20"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="8">
+                    <StackPanel Spacing="8">
+                        <TextBlock x:Name="OverviewAccessText"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock x:Name="OverviewAccessHelpText"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextWrapping="Wrap" />
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="OverviewFollowLinksText" VerticalAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <ToggleSwitch x:Name="OverviewFollowLinksToggle"
+                                          Grid.Column="1"
+                                          AutomationProperties.AutomationId="overview.follow-links"
+                                          HorizontalAlignment="Right"
+                                          VerticalAlignment="Center"
+                                          IsOn="False" />
+                        </Grid>
+                        <TextBlock x:Name="OverviewFollowLinksHelpText" TextWrapping="Wrap"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="OverviewCrossVolumesText" VerticalAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <ToggleSwitch x:Name="OverviewCrossVolumesToggle"
+                                          Grid.Column="1"
+                                          AutomationProperties.AutomationId="overview.cross-volumes"
+                                          HorizontalAlignment="Right"
+                                          VerticalAlignment="Center"
+                                          IsOn="False" />
+                        </Grid>
+                        <TextBlock x:Name="OverviewCrossVolumesHelpText" TextWrapping="Wrap"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Grid Grid.Row="2" RowSpacing="10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock x:Name="OverviewLocationsText"
+                           Style="{StaticResource BodyStrongTextBlockStyle}" />
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                              AutomationProperties.AutomationId="overview.volumes"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <Grid x:Name="VolumeRows" ColumnSpacing="12" RowSpacing="10" />
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <!-- The window keeps the page's needs as its minimum (WindowNeed), so
+             the page never scrolls. -->
+        <Grid x:Name="ResultsLayout" Padding="20,16,20,20" RowSpacing="10" Visibility="Collapsed">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- LayoutResultCommands wraps the commands into rows when one row does
+             not fit; the window's minimum width holds the widest command, and
+             the bar's padding keeps focus visuals inside the border. -->
+        <Border x:Name="ResultCommandFrame" Margin="-4">
+        <Grid x:Name="ResultCommandBar" ColumnSpacing="8" RowSpacing="8" Padding="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="VolumesButton" IsEnabled="False" />
+            <Button x:Name="ScanButton" Grid.Column="1"
+                    Style="{StaticResource AccentActionButtonStyle}" />
+            <Button x:Name="RescanButton" Grid.Column="2"
+                    Style="{StaticResource AccentActionButtonStyle}" IsEnabled="False" />
+            <Button x:Name="CancelButton" Grid.Column="3" IsEnabled="False" />
+            <Button x:Name="RevealButton" Grid.Column="4" IsEnabled="False" />
+            <Button x:Name="OpenButton" Grid.Column="5" IsEnabled="False" />
+            <ToggleButton x:Name="GatherModeButton" Grid.Column="6"
+                          AutomationProperties.AutomationId="gathered.mode"
+                          IsEnabled="False" />
+            <!-- The administrator window's Running elevated indicator stays
+                 beside the metric, so LayoutResultCommands moves them as one. -->
+            <StackPanel x:Name="MetricGroup" Grid.Column="8" Orientation="Horizontal" Spacing="8"
+                        HorizontalAlignment="Left" VerticalAlignment="Center">
+                <ContentControl x:Name="ElevatedIndicator" Padding="0,5"
+                                VerticalAlignment="Center" Visibility="Collapsed"
+                                IsTabStop="True" UseSystemFocusVisuals="True"
+                                AutomationProperties.AutomationId="elevated.indicator">
+                    <TextBlock x:Name="ElevatedText"
+                               Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                </ContentControl>
+                <Border x:Name="MetricBadge" Padding="9,5"
+                        HorizontalAlignment="Left" VerticalAlignment="Center"
+                        Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                        CornerRadius="4">
+                    <TextBlock x:Name="MetricText"
+                               VerticalAlignment="Center"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </Border>
+            </StackPanel>
+        </Grid>
+        </Border>
+
+        <Grid x:Name="ResultNavigationBar" Grid.Row="1" ColumnSpacing="6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="BackButton"
+                    MinWidth="36" Padding="8,5" Content="&#x2190;" IsEnabled="False" />
+            <Button x:Name="ForwardButton" Grid.Column="1"
+                    MinWidth="36" Padding="8,5" Content="&#x2192;" IsEnabled="False" />
+            <Button x:Name="ParentButton" Grid.Column="2"
+                    MinWidth="36" Padding="8,5" Content="&#x2191;" IsEnabled="False" />
+            <Border Grid.Column="3" Padding="9,5" Margin="2,0"
+                    Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                    CornerRadius="4">
+                <TextBlock x:Name="BreadcrumbText"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           Style="{StaticResource BodyStrongTextBlockStyle}" />
+            </Border>
+            <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6">
+                <ToggleButton x:Name="SunburstButton" IsChecked="True" />
+                <ToggleButton x:Name="TreemapButton" />
+            </StackPanel>
+        </Grid>
+
+        <Border x:Name="ResultStatusBar" Grid.Row="2"
+                Padding="10,6"
+                Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                CornerRadius="4">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon x:Name="StateIcon"
+                          VerticalAlignment="Center"
+                          FontSize="14" Glyph="&#xE946;" />
+                <TextBlock x:Name="StateText" Grid.Column="1"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           Style="{StaticResource BodyStrongTextBlockStyle}" />
+                <TextBlock x:Name="ProgressText" Grid.Column="2"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <ProgressRing x:Name="ScanProgress" Grid.Column="3"
+                              Width="20" Height="20" IsActive="False" />
+                <Button x:Name="IssuesButton" Grid.Column="4"
+                    Visibility="Collapsed">
+                    <Button.Flyout>
+                        <Flyout>
+                            <StackPanel Width="280" Spacing="10">
+                                <TextBlock x:Name="IssuesTitleText" TextWrapping="Wrap"
+                                           Style="{StaticResource SubtitleTextBlockStyle}" />
+                                <TextBlock x:Name="IssuesExplanationText"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           TextWrapping="Wrap" />
+                                <StackPanel x:Name="IssueRows" Spacing="6" />
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+            </Grid>
+        </Border>
+
+        <InfoBar x:Name="ResultNotice" Grid.Row="3"
+                 AutomationProperties.LiveSetting="Polite"
+                 IsClosable="False" IsOpen="False" />
+
+        <Grid x:Name="WorkspaceLayout" Grid.Row="4">
+            <Grid.RowDefinitions>
+                <RowDefinition x:Name="WorkspaceUpperRow" Height="0" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition x:Name="WorkspaceChartRow" Height="*" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="ChartColumn" Width="3*" />
+                <ColumnDefinition x:Name="RightPaneSpacerColumn" Width="12" />
+                <ColumnDefinition x:Name="RightPaneColumn" Width="2*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Treemap workspace: tree and File Types above the full-width map. -->
+            <Grid x:Name="WorkspaceUpper" Grid.ColumnSpan="3" Visibility="Collapsed" RowSpacing="6">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="WorkspaceTreeColumn" Width="7*" />
+                    <ColumnDefinition x:Name="WorkspaceSplitterColumn" Width="Auto" />
+                    <ColumnDefinition x:Name="WorkspaceTypesColumn" Width="3*" />
+                </Grid.ColumnDefinitions>
+                <SelectorBar x:Name="WorkspaceTabs" Grid.ColumnSpan="3"
+                             Visibility="Collapsed">
+                    <SelectorBarItem x:Name="WorkspaceTreeTab"
+                                     AutomationProperties.AutomationId="workspace.tab.tree"
+                                     IsSelected="True" />
+                    <SelectorBarItem x:Name="WorkspaceTypesTab"
+                                     AutomationProperties.AutomationId="workspace.tab.types" />
+                </SelectorBar>
+                <Border x:Name="WorkspaceTreePane" Grid.Row="1"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="8">
+                    <Grid RowSpacing="2" Padding="6,6,6,6">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid x:Name="WorkspaceTreeHeader" Margin="28,0,8,0" ColumnSpacing="4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="104" />
+                                <ColumnDefinition Width="88" />
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="TreeNameSortButton"
+                                    AutomationProperties.AutomationId="tree.sort.name"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                    Background="Transparent" BorderThickness="0" Padding="6,3" />
+                            <Button x:Name="TreePercentSortButton" Grid.Column="1"
+                                    AutomationProperties.AutomationId="tree.sort.percent"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Right"
+                                    Background="Transparent" BorderThickness="0" Padding="6,3" />
+                            <Button x:Name="TreeSizeSortButton" Grid.Column="2"
+                                    AutomationProperties.AutomationId="tree.sort.size"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Right"
+                                    Background="Transparent" BorderThickness="0" Padding="6,3" />
+                        </Grid>
+                        <TreeView x:Name="WorkspaceTree" Grid.Row="1"
+                                  AutomationProperties.AutomationId="tree"
+                                  SelectionMode="Single" CanDragItems="False" AllowDrop="False"
+                                  CanReorderItems="False">
+                            <TreeView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnSpacing="4" Background="Transparent">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="104" />
+                                            <ColumnDefinition Width="88" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <!-- The cell sizes to its text; only the bar keeps 18 DIPs. -->
+                                        <Grid Grid.Column="1" VerticalAlignment="Center">
+                                            <Rectangle HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                       Height="18" RadiusX="2" RadiusY="2"
+                                                       Width="0" Opacity="0.35"
+                                                       Style="{StaticResource DynamicBarStyle}" />
+                                            <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                       Margin="0,0,4,0" />
+                                        </Grid>
+                                        <!-- A suffix that does not fit wraps below the size. -->
+                                        <TextBlock Grid.Column="2" VerticalAlignment="Center"
+                                                   HorizontalAlignment="Right"
+                                                   TextWrapping="Wrap" TextAlignment="Right" />
+                                    </Grid>
+                                </DataTemplate>
+                            </TreeView.ItemTemplate>
+                        </TreeView>
+                        <!-- A failed selection reveal: its message and Retry. -->
+                        <Grid x:Name="TreeRevealFailure" Grid.Row="2" ColumnSpacing="8" Margin="2,2,2,0"
+                              Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="TreeRevealErrorText" VerticalAlignment="Center"
+                                       AutomationProperties.AutomationId="tree.reveal-error"
+                                       TextWrapping="Wrap" />
+                            <Button x:Name="TreeRevealRetryButton" Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.AutomationId="tree.reveal-retry" />
+                        </Grid>
+                        <Grid x:Name="TreeFooter" Grid.Row="3" Margin="2,2,2,0">
+                            <TextBlock x:Name="TreeStatusText"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </Grid>
+                    </Grid>
+                </Border>
+                <Thumb x:Name="WorkspaceWidthSplitter" Grid.Row="1" Grid.Column="1"
+                       Width="10" Margin="1,0"
+                       IsTabStop="True" UseSystemFocusVisuals="True"
+                       AutomationProperties.AutomationId="workspace.splitter.width">
+                    <Thumb.Template>
+                        <ControlTemplate TargetType="Thumb">
+                            <Grid Background="Transparent">
+                                <Rectangle Width="2" RadiusX="1" RadiusY="1" Height="32"
+                                           Fill="{ThemeResource ControlStrongStrokeColorDefaultBrush}" />
+                            </Grid>
+                        </ControlTemplate>
+                    </Thumb.Template>
+                </Thumb>
+                <Border x:Name="WorkspaceTypesPane" Grid.Row="1" Grid.Column="2"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="8">
+                    <Grid RowSpacing="2" Padding="6">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <StackPanel x:Name="WorkspaceTypesTop" Margin="6,2,6,4" Spacing="1">
+                            <!-- StackWhenNarrow puts Clear below the title when they do not
+                                 fit side by side, and Clear's label wraps when it is wider
+                                 than the pane; beside a wide Clear the title had been
+                                 squeezed to one character per line. The label
+                                 breaks inside a word wider than the pane, which whole-word
+                                 wrapping had cut. -->
+                            <Grid x:Name="WorkspaceTypesHeader" ColumnSpacing="6">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="WorkspaceTypesTitleText" VerticalAlignment="Center"
+                                           AutomationProperties.AutomationId="treemap.types.title"
+                                           TextWrapping="WrapWholeWords"
+                                           TextTrimming="CharacterEllipsis"
+                                           Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                <Button x:Name="WorkspaceTypesClearButton" Grid.Column="1"
+                                        AutomationProperties.AutomationId="treemap.types.clear"
+                                        Padding="8,2" IsEnabled="False">
+                                    <TextBlock x:Name="WorkspaceTypesClearText" TextWrapping="Wrap" />
+                                </Button>
+                            </Grid>
+                            <TextBlock x:Name="WorkspaceTypesScope"
+                                       TextWrapping="Wrap" MaxLines="2"
+                                       TextTrimming="CharacterEllipsis"
+                                       Style="{StaticResource DynamicCaptionTextStyle}" />
+                            <Button x:Name="WorkspaceTypesRetryButton"
+                                    AutomationProperties.AutomationId="treemap.types.retry"
+                                    Padding="8,2" Margin="0,2,0,0" Visibility="Collapsed" />
+                            <TextBlock x:Name="WorkspaceTypesLegend"
+                                       TextWrapping="Wrap" MaxLines="2"
+                                       TextTrimming="CharacterEllipsis"
+                                       Visibility="Collapsed"
+                                       Style="{StaticResource DynamicCaptionTextStyle}" />
+                        </StackPanel>
+                        <ListView x:Name="WorkspaceTypesList" Grid.Row="1"
+                                  AutomationProperties.AutomationId="treemap.types"
+                                  SelectionMode="Single" Padding="0">
+                            <!-- Each row is this template's root, filled in code
+                                 (FillWorkspaceTypeRow). Without an ItemTemplate the item
+                                 presenter keeps its own empty TextBlock and never draws a
+                                 row set as the container's Content. -->
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid />
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </Grid>
+                </Border>
+            </Grid>
+            <Thumb x:Name="WorkspaceHeightSplitter" Grid.Row="1" Grid.ColumnSpan="3"
+                   Height="10" Margin="0,1" Visibility="Collapsed"
+                   IsTabStop="True" UseSystemFocusVisuals="True"
+                   AutomationProperties.AutomationId="workspace.splitter.height">
+                <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                        <Grid Background="Transparent">
+                            <Rectangle Height="2" RadiusX="1" RadiusY="1" Width="32"
+                                       Fill="{ThemeResource ControlStrongStrokeColorDefaultBrush}" />
+                        </Grid>
+                    </ControlTemplate>
+                </Thumb.Template>
+            </Thumb>
+            <Border x:Name="ChartCard" Grid.Row="2" Padding="12" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8">
+                <Grid RowSpacing="4">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <!-- Chart grouping, in both charts (D8 decision): explicit and
+                         independent of type emphasis. -->
+                    <!-- A minimum height, the type selector's own, keeps the map
+                         still when the selector appears; taller controls grow
+                         the bar rather than clip. LayoutTreemapGroupBar
+                         moves the type pages, then the toggles, to rows of their
+                         own when the bar is too narrow for them. -->
+                    <Grid x:Name="TreemapGroupBar" Margin="4,0,4,2" ColumnSpacing="6" RowSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="TreemapGroupLabel" VerticalAlignment="Center" />
+                        <ToggleButton x:Name="TreemapGroupHierarchyButton" Grid.Column="1"
+                                      AutomationProperties.AutomationId="treemap.group.hierarchy"
+                                      Padding="10,3" IsChecked="True" />
+                        <ToggleButton x:Name="TreemapGroupFileTypeButton" Grid.Column="2"
+                                      AutomationProperties.AutomationId="treemap.group.file-type"
+                                      Padding="10,3" />
+                        <Grid x:Name="TreemapGroupPager" Grid.Column="3" ColumnSpacing="6"
+                              Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="TreemapGroupTypeSelector"
+                                      AutomationProperties.AutomationId="treemap.group.type"
+                                      MinWidth="120" />
+                            <TextBlock x:Name="TreemapGroupPageText" Grid.Column="1"
+                                       AutomationProperties.AutomationId="treemap.group.page"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <Button x:Name="TreemapGroupPreviousButton" Grid.Column="2"
+                                    AutomationProperties.AutomationId="treemap.group.previous"
+                                    Padding="8,3" Content="&#x2039;" Visibility="Collapsed" />
+                            <Button x:Name="TreemapGroupNextButton" Grid.Column="3"
+                                    AutomationProperties.AutomationId="treemap.group.next"
+                                    Padding="8,3" Content="&#x203A;" Visibility="Collapsed" />
+                        </Grid>
+                    </Grid>
+                    <Grid Grid.Row="1" RowSpacing="4">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid x:Name="VisualizationArea" Grid.Row="0">
+                            <Canvas x:Name="VisualizationCanvas"
+                                    AutomationProperties.LiveSetting="Polite"
+                                    Background="Transparent" IsTabStop="True"
+                                    UseSystemFocusVisuals="True" />
+                            <Border x:Name="MFTPreparationOverlay"
+                                    AutomationProperties.LiveSetting="Polite"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    MinWidth="260"
+                                    Padding="24,20"
+                                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Visibility="Collapsed">
+                                <StackPanel HorizontalAlignment="Center"
+                                            Spacing="10">
+                                    <ProgressRing x:Name="MFTPreparationProgress"
+                                                  Width="54"
+                                                  Height="54"
+                                                  IsActive="False"
+                                                  IsIndeterminate="True" />
+                                    <TextBlock x:Name="MFTPreparationTitle"
+                                               HorizontalAlignment="Center"
+                                               Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                    <TextBlock x:Name="MFTPreparationDetail"
+                                               HorizontalAlignment="Center"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <Button x:Name="SunburstCenterButton"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource SunburstCenterButtonStyle}"
+                                    Padding="4"
+                                    Visibility="Collapsed">
+                                <StackPanel x:Name="SunburstCenterLabels" HorizontalAlignment="Center" Spacing="1">
+                                    <TextBlock x:Name="SunburstCenterName"
+                                               MaxLines="2"
+                                               HorizontalAlignment="Center"
+                                               TextAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                    <TextBlock x:Name="SunburstCenterSize"
+                                               HorizontalAlignment="Center"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock x:Name="SunburstCenterParent"
+                                               HorizontalAlignment="Center"
+                                               TextAlignment="Center"
+                                               TextWrapping="WrapWholeWords"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Button>
+                            <!-- A failed map paint; it overlays the map, so opening it
+                                 never resizes the canvas. -->
+                            <InfoBar x:Name="MapPaintNotice"
+                                     AutomationProperties.AutomationId="map.paint-error"
+                                     AutomationProperties.LiveSetting="Assertive"
+                                     VerticalAlignment="Top" Margin="8"
+                                     Severity="Error" IsClosable="False" IsOpen="False">
+                                <InfoBar.ActionButton>
+                                    <Button x:Name="MapPaintRetryButton"
+                                            AutomationProperties.AutomationId="map.retry" />
+                                </InfoBar.ActionButton>
+                            </InfoBar>
+                        </Grid>
+                        <!-- The capacity panel shares this row, so a collapsed panel adds no spacing. -->
+                        <StackPanel Grid.Row="1">
+                            <Grid Margin="8,0" ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <!-- It starts with the chart's name, Latin in every language, which would set its direction. -->
+                                <TextBlock x:Name="VisualizationSummary"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Left"
+                                           TextReadingOrder="UseFlowDirection"
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <Border x:Name="HiddenDepthIndicator" Grid.Column="1"
+                                        Padding="8,3"
+                                        Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                        CornerRadius="4"
+                                        Visibility="Collapsed">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Line Width="18" Height="10"
+                                              X1="0" Y1="5" X2="18" Y2="5"
+                                              VerticalAlignment="Center"
+                                              Stroke="{ThemeResource AccentFillColorDefaultBrush}"
+                                              StrokeThickness="2"
+                                              StrokeDashArray="2,1.5" />
+                                        <TextBlock x:Name="HiddenDepthText"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                            <!-- Shared volume capacity, shown with the Sunburst for a whole-volume scan. -->
+                            <Grid x:Name="CapacityPanel" Margin="8,6,8,0" RowSpacing="5"
+                                  Visibility="Collapsed">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <!-- Carries the whole presentation's accessible description. -->
+                                    <TextBlock x:Name="CapacityTitle"
+                                               AutomationProperties.AutomationId="chart.capacity"
+                                               VerticalAlignment="Center"
+                                               Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                    <Grid x:Name="CapacityBar" Grid.Column="1" Height="8" CornerRadius="4"
+                                          VerticalAlignment="Center"
+                                          Background="{ThemeResource ControlAltFillColorSecondaryBrush}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="0" />
+                                            <ColumnDefinition Width="0" />
+                                            <ColumnDefinition Width="0" />
+                                            <ColumnDefinition Width="0" />
+                                        </Grid.ColumnDefinitions>
+                                        <Rectangle Fill="{ThemeResource AccentFillColorDefaultBrush}" />
+                                        <Rectangle Grid.Column="1" Fill="{ThemeResource SystemFillColorCautionBrush}" />
+                                        <Rectangle Grid.Column="2" Fill="{ThemeResource TextFillColorDisabledBrush}" />
+                                        <Rectangle Grid.Column="3" Fill="{ThemeResource SystemFillColorSuccessBrush}" />
+                                    </Grid>
+                                </Grid>
+                                <!-- Each entry keeps its natural width; a narrow pane wraps to two rows in code. -->
+                                <Grid x:Name="CapacityLegend" Grid.Row="1" ColumnSpacing="14" RowSpacing="2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <Rectangle Width="10" Height="10" RadiusX="2" RadiusY="2" VerticalAlignment="Center"
+                                                   Fill="{ThemeResource AccentFillColorDefaultBrush}" />
+                                        <TextBlock x:Name="CapacityAccountedLabel" AutomationProperties.AutomationId="chart.capacity.accounted" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="CapacityAccountedValue" AutomationProperties.AutomationId="chart.capacity.accounted.value" VerticalAlignment="Center"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5">
+                                        <Rectangle Width="10" Height="10" RadiusX="2" RadiusY="2" VerticalAlignment="Center"
+                                                   Fill="{ThemeResource SystemFillColorCautionBrush}" />
+                                        <TextBlock x:Name="CapacityUnfinishedLabel" AutomationProperties.AutomationId="chart.capacity.unfinished" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="CapacityUnfinishedValue" AutomationProperties.AutomationId="chart.capacity.unfinished.value" VerticalAlignment="Center"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5">
+                                        <Rectangle Width="10" Height="10" RadiusX="2" RadiusY="2" VerticalAlignment="Center"
+                                                   Fill="{ThemeResource TextFillColorDisabledBrush}" />
+                                        <TextBlock x:Name="CapacityUnaccountedLabel" AutomationProperties.AutomationId="chart.capacity.unaccounted" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="CapacityUnaccountedValue" AutomationProperties.AutomationId="chart.capacity.unaccounted.value" VerticalAlignment="Center"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="5">
+                                        <Rectangle Width="10" Height="10" RadiusX="2" RadiusY="2" VerticalAlignment="Center"
+                                                   Fill="{ThemeResource SystemFillColorSuccessBrush}" />
+                                        <TextBlock x:Name="CapacityFreeLabel" AutomationProperties.AutomationId="chart.capacity.free" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="CapacityFreeValue" AutomationProperties.AutomationId="chart.capacity.free.value" VerticalAlignment="Center"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock x:Name="CapacityOverlapText" Grid.Row="2"
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           Visibility="Collapsed" />
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+            <!-- Ranked Items above Gathered Items; in the Treemap workspace only
+                 an open Smaller Objects group's members and Gathered Items,
+                 while each is shown. -->
+            <Grid x:Name="RightColumn" Grid.Row="2" Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition x:Name="RightPaneRow" Height="*" />
+                    <RowDefinition x:Name="GatheredRow" Height="0" />
+                </Grid.RowDefinitions>
+            <Border x:Name="RightPane"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <!-- StackWhenNarrow puts Sort on the second row when both do not fit. -->
+                    <Grid x:Name="RankedHeader" Margin="14,8,10,6" ColumnSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="ModeSelector"
+                                  HorizontalAlignment="Left"
+                                  SelectedIndex="0"
+                                  MinWidth="128">
+                            <ComboBoxItem x:Name="ModeRankedItem" AutomationProperties.AutomationId="results.mode.ranked" />
+                            <ComboBoxItem x:Name="ModeFileTypeItem" AutomationProperties.AutomationId="results.mode.file-type" />
+                        </ComboBox>
+                        <ComboBox x:Name="SortSelector" Grid.Column="1"
+                                  SelectedIndex="0"
+                                  MinWidth="128">
+                            <ComboBoxItem x:Name="SortLargestItem" AutomationProperties.AutomationId="results.sort.largest" />
+                            <ComboBoxItem x:Name="SortSmallestItem" AutomationProperties.AutomationId="results.sort.smallest" />
+                        </ComboBox>
+                    </Grid>
+                    <!-- An expanded Smaller Objects group: its ranked member pages.
+                         The page text takes the second row when it does not fit
+                         between the buttons. -->
+                    <Grid x:Name="AggregateBar" Grid.Row="1" Margin="14,0,10,6" ColumnSpacing="6"
+                          Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="AggregateCloseButton"
+                                AutomationProperties.AutomationId="results.aggregate.close"
+                                Padding="8,3" />
+                        <TextBlock x:Name="AggregatePageText" Grid.Column="1"
+                                   AutomationProperties.AutomationId="results.aggregate.page"
+                                   AutomationProperties.LiveSetting="Polite"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <Button x:Name="AggregatePreviousButton" Grid.Column="2"
+                                AutomationProperties.AutomationId="results.aggregate.previous"
+                                Padding="8,3" Content="&#x2039;" />
+                        <Button x:Name="AggregateNextButton" Grid.Column="3"
+                                AutomationProperties.AutomationId="results.aggregate.next"
+                                Padding="8,3" Content="&#x203A;" />
+                    </Grid>
+                    <ListView x:Name="RankedList" Grid.Row="2"
+                              Padding="4,0" SelectionMode="Multiple"
+                              IsMultiSelectCheckBoxEnabled="False">
+                        <ListView.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <ItemsStackPanel>
+                                    <ItemsStackPanel.ChildrenTransitions>
+                                        <TransitionCollection />
+                                    </ItemsStackPanel.ChildrenTransitions>
+                                </ItemsStackPanel>
+                            </ItemsPanelTemplate>
+                        </ListView.ItemsPanel>
+                        <ListViewItem x:Name="RankedPlaceholderItem" />
+                    </ListView>
+                    <ListView x:Name="FileTypeList" Grid.Row="2"
+                              Padding="4,0" SelectionMode="Multiple"
+                              IsMultiSelectCheckBoxEnabled="False"
+                              Visibility="Collapsed">
+                        <ListView.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <ItemsStackPanel>
+                                    <ItemsStackPanel.ChildrenTransitions>
+                                        <TransitionCollection />
+                                    </ItemsStackPanel.ChildrenTransitions>
+                                </ItemsStackPanel>
+                            </ItemsPanelTemplate>
+                        </ListView.ItemsPanel>
+                    </ListView>
+                    <!-- A selected type's starts with the type, as the chart's caption does with its name. -->
+                    <TextBlock x:Name="RankedSelectionSummary" Grid.Row="3"
+                               Margin="14,8,14,12"
+                               TextReadingOrder="UseFlowDirection"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               TextTrimming="CharacterEllipsis" />
+                </Grid>
+            </Border>
+            <Border x:Name="GatheredPane" Grid.Row="1" Margin="0,8,0,0"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Visibility="Collapsed">
+                <Grid Padding="12,8,10,10" RowSpacing="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <!-- StackWhenNarrow puts Clear on the second row when both do not fit. -->
+                    <Grid x:Name="GatheredHeader" ColumnSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="GatheredTitleText"
+                                       AutomationProperties.HeadingLevel="Level2"
+                                       TextWrapping="WrapWholeWords"
+                                       TextTrimming="CharacterEllipsis"
+                                       Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock x:Name="GatheredCountText"
+                                       AutomationProperties.AutomationId="gathered.count"
+                                       TextTrimming="CharacterEllipsis"
+                                       Style="{StaticResource DynamicCaptionTextStyle}" />
+                        </StackPanel>
+                        <Button x:Name="GatheredClearButton" Grid.Column="1"
+                                AutomationProperties.AutomationId="gathered.clear"
+                                Padding="10,3" />
+                    </Grid>
+                    <TextBlock x:Name="GatheredStatusText" Grid.Row="1"
+                               AutomationProperties.AutomationId="gathered.status"
+                               AutomationProperties.LiveSetting="Polite"
+                               TextWrapping="Wrap" Visibility="Collapsed"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <ListView x:Name="GatheredList" Grid.Row="2"
+                              AutomationProperties.AutomationId="gathered.list"
+                              SelectionMode="Single" Padding="0" />
+                    <TextBlock x:Name="GatheredErrorText" Grid.Row="3"
+                               AutomationProperties.AutomationId="gathered.error"
+                               AutomationProperties.LiveSetting="Assertive"
+                               TextWrapping="Wrap" Visibility="Collapsed"
+                               Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                    <ProgressBar x:Name="GatheredProgress" Grid.Row="4"
+                                 AutomationProperties.AutomationId="gathered.progress"
+                                 Minimum="0" Maximum="1" Visibility="Collapsed" />
+                    <!-- StackWhenNarrow puts Run and Cancel on the second row when they
+                         do not fit beside the action. -->
+                    <Grid x:Name="GatheredActions" Grid.Row="5" ColumnSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="GatheredActionSelector"
+                                  AutomationProperties.AutomationId="gathered.action"
+                                  HorizontalAlignment="Stretch" MinWidth="120" SelectedIndex="0">
+                            <!-- The labels wrap where even a row of their own is too narrow
+                                 (the narrow Treemap pane); a wrapped label grows the picker,
+                                 which restacks the row. -->
+                            <ComboBoxItem x:Name="GatheredMoveItem" AutomationProperties.AutomationId="gathered.action.move">
+                                <TextBlock x:Name="GatheredMoveText" TextWrapping="Wrap" />
+                            </ComboBoxItem>
+                            <ComboBoxItem x:Name="GatheredRecycleItem" AutomationProperties.AutomationId="gathered.action.trash">
+                                <TextBlock x:Name="GatheredRecycleText" TextWrapping="Wrap" />
+                            </ComboBoxItem>
+                            <ComboBoxItem x:Name="GatheredDeleteItem" AutomationProperties.AutomationId="gathered.action.delete">
+                                <TextBlock x:Name="GatheredDeleteText" TextWrapping="Wrap" />
+                            </ComboBoxItem>
+                        </ComboBox>
+                        <Button x:Name="GatheredRunButton" Grid.Column="1"
+                                AutomationProperties.AutomationId="gathered.run"
+                                Style="{StaticResource AccentActionButtonStyle}" IsEnabled="False" />
+                        <Button x:Name="GatheredCancelButton" Grid.Column="2"
+                                AutomationProperties.AutomationId="gathered.cancel"
+                                Visibility="Collapsed" />
+                    </Grid>
+                </Grid>
+            </Border>
+            </Grid>
+        </Grid>
+        </Grid>
+        <!-- Hover callouts for the chart and the Treemap tree; they span the
+             window, so one callout can sit over either (D14 decision). -->
+        <Canvas x:Name="VisualizationOverlay"
+                IsHitTestVisible="False">
+            <!-- A floating callout takes the native TeachingTip's opaque
+                 surface; the card brushes are translucent, for cards resting
+                 on a layer, so the chart showed through. -->
+            <Border x:Name="VisualizationCallout"
+                    MinWidth="220" MaxWidth="480" Padding="12,9"
+                    Background="{ThemeResource TeachingTipBackgroundBrush}"
+                    BorderBrush="{ThemeResource TeachingTipBorderBrush}"
+                    BorderThickness="1" CornerRadius="6"
+                    Visibility="Collapsed">
+                <StackPanel Spacing="2">
+                    <TextBlock x:Name="CalloutName"
+                               Style="{StaticResource BodyStrongTextBlockStyle}"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="CalloutPath"
+                               AutomationProperties.AutomationId="chart.details.path"
+                               TextWrapping="Wrap" MaxLines="6"
+                               TextTrimming="CharacterEllipsis"
+                               Visibility="Collapsed" />
+                    <TextBlock x:Name="CalloutDetail"
+                               TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock x:Name="CalloutContext"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Border>
+        </Canvas>
+    </Grid>
+</Window>

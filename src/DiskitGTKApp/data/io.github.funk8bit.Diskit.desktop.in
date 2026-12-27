@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+@desktop.name@
+@desktop.generic-name@
+@desktop.comment@
+Exec=diskit
+Icon=io.github.funk8bit.Diskit
+Terminal=false
+Categories=System;Utility;
+StartupNotify=true

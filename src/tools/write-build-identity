@@ -1,0 +1,18 @@
+#!/bin/sh
+# Writes <build-directory>/build-identity.txt, with the lines Build-WinUIFrontend.ps1 writes: the
+# commit and whether the source had uncommitted changes, the configuration and the architecture.
+# stage-distribution.py reads it.
+set -eu
+usage="Usage: src/tools/write-build-identity <build-directory> <configuration> <architecture>"
+build=${1:?$usage} configuration=${2:?$usage} architecture=${3:?$usage}
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd -P)
+source=
+# A tree that is not a checkout's root, such as an unpacked source archive, gets no source line.
+if [ "$(git -C "$root" rev-parse --show-toplevel 2>/dev/null)" = "$root" ]; then
+    head=$(git -C "$root" rev-parse HEAD)
+    changes=$(git -C "$root" status --porcelain -- src resources)
+    source="source HEAD $head${changes:+ plus uncommitted changes}"
+else
+    echo "$root is not a git checkout's root, so build-identity.txt names no source; record it beside the build" >&2
+fi
+printf '%s\n' ${source:+"$source"} "configuration $configuration" "architecture $architecture" > "$build/build-identity.txt"

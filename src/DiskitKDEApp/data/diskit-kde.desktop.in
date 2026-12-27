@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+@desktop.name-kde@
+@desktop.generic-name@
+@desktop.comment@
+Exec=diskit-kde
+Icon=diskit-kde
+Terminal=false
+Categories=System;
+StartupNotify=true
+StartupWMClass=diskit-kde
